@@ -18,10 +18,12 @@ void main() {
         ),
       );
 
-  /// The sync needs several turns of the event loop, and each pump allows one.
+  /// Closing a stream needs the real event loop, which the fake clock of a
+  /// widget test never runs by itself.
   Future<void> wait(WidgetTester tester, {required int seconds}) async {
     for (var i = 0; i < seconds; i++) {
       await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     }
   }
 
