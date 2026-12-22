@@ -18,11 +18,18 @@ void main() {
         ),
       );
 
+  /// The sync needs several turns of the event loop, and each pump allows one.
+  Future<void> wait(WidgetTester tester, {required int seconds}) async {
+    for (var i = 0; i < seconds; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+  }
+
   testWidgets('shows the heart rate, the battery and the sync', (tester) async {
     await show(tester, SimulatedBand(minutes: 30));
     expect(find.text('–'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 3));
+    await wait(tester, seconds: 10);
     expect(find.text('–'), findsNothing);
     expect(find.text('Band 84%'), findsOneWidget);
     expect(find.text('Up to date, 30 minutes added'), findsOneWidget);
@@ -31,13 +38,12 @@ void main() {
   });
 
   testWidgets('offers to try again when the sync fails', (tester) async {
-    final silent = {for (var i = 0; i < 6; i++) i};
+    // Two frames with records and the end, for each of the three attempts.
+    final silent = {for (var i = 0; i < 3 * 3; i++) i};
     await show(tester, SimulatedBand(minutes: 30, dropFrames: silent));
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(seconds: 1));
-    }
+    await wait(tester, seconds: 30);
     await tester.tap(find.text('Try again'));
-    await tester.pump(const Duration(seconds: 1));
+    await wait(tester, seconds: 10);
     expect(find.text('Up to date, 30 minutes added'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
