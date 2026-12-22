@@ -15,6 +15,7 @@ class PulseBandApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'PulseBand',
+    debugShowCheckedModeBanner: false,
     theme: _theme(Brightness.light),
     darkTheme: _theme(Brightness.dark),
     home: BlocProvider(
